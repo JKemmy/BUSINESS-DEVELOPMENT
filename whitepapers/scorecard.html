@@ -1,0 +1,380 @@
+<title>Whitepaper Scorecard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: one-column desk. Score tiles first, then the eight weighted dimensions, then the compliance gate. */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --fg:#14201c; --muted:#5b6b65; --line:#d9e0dd;
+  --accent:#0d5c4a; --accent-soft:#dcefe9;
+  --hot:#b4361f; --hot-soft:#fbe6e1; --ooo:#7a6a1c; --ooo-soft:#f4eed2;
+  --no:#5b6b65; --no-soft:#e6eae8;
+  --display:"Fraunces",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1513; --surface:#162019; --fg:#e6efeb; --muted:#93a59d; --line:#27352f;
+  --accent:#5ac2a4; --accent-soft:#17352c;
+  --hot:#ff8a73; --hot-soft:#3a1d17; --ooo:#e0cb6b; --ooo-soft:#332d12;
+  --no:#a7b5af; --no-soft:#222d28; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1513; --surface:#162019; --fg:#e6efeb; --muted:#93a59d; --line:#27352f;
+  --accent:#5ac2a4; --accent-soft:#17352c;
+  --hot:#ff8a73; --hot-soft:#3a1d17; --ooo:#e0cb6b; --ooo-soft:#332d12;
+  --no:#a7b5af; --no-soft:#222d28; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--display);font-size:clamp(26px,4vw,34px);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:600}
+h3{margin:0;font-size:15px}
+.sub{color:var(--muted);margin:4px 0 0}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+input{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 12px;min-width:0;flex:1 1 200px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.stat b{display:block;font-family:var(--mono);font-size:26px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat span{color:var(--muted);font-size:12px}
+.stat.verdict b{font-family:var(--body);font-size:16px;font-weight:600;padding-block:5px}
+.ok b,.ok{color:var(--accent)}
+.warn b,.warn{color:var(--ooo)}
+.bad b,.bad{color:var(--hot)}
+.note{background:var(--accent-soft);border-radius:6px;padding:10px 14px}
+.note.flag{background:var(--hot-soft);color:var(--hot)}
+.note ul{margin:6px 0 0;padding-left:18px}
+.dims{display:flex;flex-direction:column;gap:12px}
+.dim{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0;border-left:4px solid var(--line)}
+.dim.scored{border-left-color:var(--accent)}
+.dim.low{border-left-color:var(--ooo)}
+.dim.block{border-left-color:var(--hot)}
+.dim.na{opacity:.62}
+.dhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.wt{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.pts{margin-left:auto;font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:500}
+.dim ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+.dim ul li{margin-bottom:2px}
+.src{font-size:12px;color:var(--muted);margin:8px 0 0;font-style:italic}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+button{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:3px 11px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:500}
+button.s0[aria-pressed="true"],button.fail[aria-pressed="true"]{background:var(--hot);border-color:var(--hot)}
+button.s1[aria-pressed="true"],button.s2[aria-pressed="true"]{background:var(--ooo);border-color:var(--ooo)}
+button.na[aria-pressed="true"]{background:var(--no);border-color:var(--no)}
+.anchor{color:var(--muted);font-size:12px;margin-left:4px}
+.gatecard{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:14px}
+.grp h4{margin:0 0 2px;font-size:13px}
+.grp p{margin:0 0 8px;color:var(--muted);font-size:12px}
+.item{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.item .t{flex:1 1 260px;min-width:0}
+.item .t em{display:block;color:var(--muted);font-size:12px;font-style:normal}
+.item .btns{display:flex;gap:6px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.foot{color:var(--muted);font-size:12px}
+.foot strong{color:var(--fg)}
+@media(prefers-reduced-motion:no-preference){.dim,.stat{transition:border-color .15s}}
+</style>
+<div class="wrap">
+  <header>
+    <h1>Whitepaper Scorecard</h1>
+    <p class="sub">Eight weighted dimensions, floor rules, and a separate compliance gate. Synthesized from published rubrics &mdash; the weights and thresholds are reasoned conventions, not measured ones.</p>
+    <div class="meta">
+      <input id="paper" placeholder="Paper being scored" aria-label="Paper being scored">
+      <input id="who" placeholder="Scored by" aria-label="Scored by">
+      <input id="when" placeholder="Date" aria-label="Date">
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Result">
+    <div class="stat" id="t-score"><b>&mdash;</b><span>Quality score / 100</span></div>
+    <div class="stat verdict" id="t-verdict"><b>&mdash;</b><span>Verdict</span></div>
+    <div class="stat verdict" id="t-floor"><b>&mdash;</b><span>Floor rules</span></div>
+    <div class="stat verdict" id="t-gate"><b>&mdash;</b><span>Compliance gate</span></div>
+  </section>
+
+  <p class="note" id="banner">Loaded with an example scoring so you can see how it reads. <strong>Reset</strong> clears it.</p>
+  <p class="note flag" id="flags" hidden></p>
+
+  <section>
+    <h2>Part A &middot; Quality</h2>
+    <p class="sub" style="margin:-4px 0 12px">Score each dimension against the anchors: <b>4</b> fully met &middot; <b>3</b> minor issues under ~10% &middot; <b>2</b> issues ~10&ndash;25% &middot; <b>1</b> over ~25% &middot; <b>0</b> absent or misleading.</p>
+    <div class="dims" id="dims"></div>
+  </section>
+
+  <section>
+    <h2>Part B &middot; Compliance gate</h2>
+    <p class="sub" style="margin:-4px 0 12px">Pass or fail per item, never scored. A compliance failure is not offset by a high quality score.</p>
+    <div class="tools" style="margin-bottom:12px">
+      <span class="wt">Sectors in scope:</span>
+      <button id="sec-fin" class="sector" data-sec="fin" aria-pressed="false">Financial services</button>
+      <button id="sec-health" class="sector" data-sec="health" aria-pressed="false">Health &amp; life sciences</button>
+    </div>
+    <div class="gatecard" id="gate"></div>
+  </section>
+
+  <section>
+    <h2>Record</h2>
+    <div class="tools">
+      <button id="copy">Copy summary</button>
+      <button id="reset">Reset</button>
+      <span class="foot" id="copied" hidden>Copied.</span>
+    </div>
+    <p class="foot" style="margin-top:14px">Criteria drawn from the University of Delaware and SIU Edwardsville whitepaper rubrics, the Weave Content Evaluation Guide anchors, ISO 24495-1 plain-language principles, the CDC Clear Communication Index conditional denominator, the ECDMA awards floor rule, the Toulmin argument model, CRAAP, SIFT, GRADE, and the FTC, CAP, FCA, FINRA, SEC and FDA claim rules. <strong>No published whitepaper rubric reports empirical validation.</strong> Full sourcing in <span class="mono">references/quality-framework.md</span>.</p>
+  </section>
+</div>
+<script>
+const DIMS=[
+ {id:"arg",n:"Argument and thesis",w:20,min3:true,
+  c:["One identifiable thesis the paper exists to prove","Claim stated explicitly, not implied","Grounds — evidence actually presented for it","Warrant — the bridge from evidence to claim is made, not assumed (most commonly missing)","Qualifier — the claim's limits stated rather than overclaimed","Rebuttal — the strongest counter-argument engaged, not strawmanned","Every section advances the argument; none is filler"],
+  s:"Toulmin model; University of Delaware rubric. Score 0 if the paper has a topic but no argument."},
+ {id:"ev",n:"Evidence and sourcing",w:20,min3:true,
+  c:["Every significant claim carries a stat, study, named example or logical proof","Sources named, dated and traced to the original, not to an article quoting it","Sources pass Currency, Relevance, Authority, Accuracy, Purpose","Primary research present, or its absence acknowledged — recycled statistics cap this at 2","Uncertain findings reported as uncertain, never as established","Limitations stated: sample, scope, what the data cannot show","Charts built only from complete underlying numbers"],
+  s:"CRAAP; SIFT; GRADE certainty levels; FTC reasonable-basis standard. Score 0 if any load-bearing claim is unsourced."},
+ {id:"meth",n:"Methodology transparency",w:10,na:true,
+  c:["How data was gathered or conclusions reached is explained","Sample, period, instrument and exclusions stated","A reader could in principle reproduce or challenge it","Third-party studies carrying the argument are appraised, not just cited","Sponsorship and conflicts of interest disclosed"],
+  s:"Weighted heaviest of any criterion (60/250) in the SIU Edwardsville rubric. Mark N/A for a non-research paper — the denominator rescales, per the CDC Clear Communication Index."},
+ {id:"fit",n:"Reader fit",w:10,
+  c:["One named role the paper is written to","Depth matched to that reader's sophistication","Jargon defined on first use, or avoided","Forwarding test: executive, technical evaluator, finance and procurement each find something usable","Buying stage matches the paper type"],
+  s:"ISO 24495-1 Principle 1 (relevant); University of Delaware discourse-community criterion."},
+ {id:"str",n:"Structure and findability",w:10,
+  c:["Executive summary stands alone: problem, findings, recommendation, 100–200 words","Main finding in the summary, not withheld for page nine","Headings describe content and survive skim-reading","Sections self-contained — readers arrive mid-document and forward single pages","Callout stats, pull quotes, page numbers; glossary where needed","No layout-dependent prose (“the table on the left”)"],
+  s:"ISO 24495-1 Principle 2 (findable); Delaware organisation and coherence criteria."},
+ {id:"clr",n:"Clarity and readability",w:10,
+  c:["Sentences mostly under 25 words; paragraphs no more than 5 sentences","Active voice predominant","Readers can understand what they find","Rigour sits in the evidence, not the register — jargon-armoured prose scores low","Executive summary around Flesch–Kincaid grade 8–10; technical body may sit higher"],
+  s:"GOV.UK clear-language guidelines; Plain Writing Act 2010; ISO 24495-1 Principle 3. Formula scores diagnose unreadable prose; they are never a target."},
+ {id:"use",n:"Decision usability",w:10,
+  c:["The reader can act on it — recommendations specific, not “consider a strategic approach”","One reusable buyer tool: checklist, framework, comparison table, maturity model, calculator","Self-contained enough to survive being screenshotted out of the document","Evaluation criteria the reader can take into an internal meeting","A clear next step matched to the reader's stage"],
+  s:"ISO 24495-1 Principle 4 (usable); CDC Index main-message and call-to-action items."},
+ {id:"ind",n:"Independence from the pitch",w:10,
+  c:["So-what test: strip the company name and product — is there still an insight? If not, score 0","The method is explained before any product appears","Company and product material sits at the back, not in the body","Alternatives represented accurately, including their genuine strengths","Risks named are real — would they exist if you sold nothing?","No superlatives without proof"],
+  s:"FINRA Rule 2210 fair-and-balanced standard; Gartner on audience objectives over feature focus."}
+];
+const GATE=[
+ {sec:"all",t:"Universal",d:"Applies to every commercial whitepaper.",items:[
+  ["Claim-to-source log","Every objective performance or benefit claim listed against its evidence (FTC reasonable-basis standard, 1984)."],
+  ["Evidence held before publication","Documentary evidence in hand before the claim runs, not available on request afterwards (CAP Code 3.7)."],
+  ["No material misleading","By statement, implication, omission, qualification or exaggeration (CAP 3.1, 3.9, 3.11)."],
+  ["Endorsements disclosed","Paid experts, partners and study sponsors identified; results shown are typical, not best-case (FTC 16 CFR 255, 2023)."],
+  ["Customer permissions","Names and logos used with written permission."],
+  ["Dates on all data","Plus a review date on the paper itself."]]},
+ {sec:"fin",t:"Financial services",d:"Where the paper may constitute a financial promotion or adviser communication.",items:[
+  ["Fair, clear and not misleading","With fair and prominent indication of relevant risks (FCA Handbook COBS 4.2)."],
+  ["Sound basis for evaluating the facts","Fair and balanced; no exaggerated, unwarranted or promissory claims; approvals and recordkeeping done (FINRA Rule 2210)."],
+  ["No unsubstantiated material statements","Balanced treatment of risks and benefits; no cherry-picked performance (SEC Rule 206(4)-1)."]]},
+ {sec:"health",t:"Health and life sciences",d:"Where the paper carries health, medical or clinical claims.",items:[
+  ["Competent and reliable scientific evidence","Judged on quality, quantity, relevance to the specific claim and totality of evidence (FTC Health Products Guidance, 2022)."],
+  ["Fair balance","Efficacy against risk; no omission of material facts; significant limitations stated (FDA OPDP)."],
+  ["No absolute-safety or guaranteed-outcome claims","Human trials where relevant (CAP Code section 12)."]]},
+ {sec:"all",t:"Sign-off",d:"",items:[
+  ["Legal, compliance and product review","Completed before publication, not after."]]}
+];
+const KEY="wp-scorecard-v1";
+const SAMPLE={scores:{arg:3,ev:2,meth:null,fit:3,str:4,clr:3,use:2,ind:3},
+  gate:{"0-0":"pass","0-1":"fail","0-2":"pass","0-3":"pass","0-4":"pass","0-5":"pass","3-0":"fail"},
+  sectors:{fin:false,health:false},fields:{paper:"Example — Hidden cost of manual reconciliation",who:"",when:""},sample:true};
+let st=structuredClone(SAMPLE);
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+
+function load(){try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(p&&p.scores)st=p}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+
+function buildDims(){
+  const host=$("dims");host.textContent="";
+  DIMS.forEach(d=>{
+    const card=el("div","dim");card.id="d-"+d.id;
+    const h=el("div","dhead");
+    h.append(el("h3",null,d.n),el("span","wt",d.w+" pts"),el("span","pts"));
+    h.lastChild.id="p-"+d.id;
+    card.append(h);
+    const ul=el("ul");d.c.forEach(c=>ul.append(el("li",null,c)));card.append(ul);
+    card.append(el("p","src",d.s));
+    const row=el("div","row");
+    [0,1,2,3,4].forEach(v=>{
+      const b=el("button","s"+v,String(v));
+      b.setAttribute("aria-label",d.n+": score "+v);
+      b.onclick=()=>{st.sample=false;st.scores[d.id]=st.scores[d.id]===v?null:v;render()};
+      b.dataset.dim=d.id;b.dataset.v=v;row.append(b);
+    });
+    if(d.na){
+      const b=el("button","na","N/A");
+      b.setAttribute("aria-label",d.n+": not applicable");
+      b.dataset.dim=d.id;b.dataset.v="na";
+      b.onclick=()=>{st.sample=false;st.scores[d.id]=st.scores[d.id]==="na"?null:"na";render()};
+      row.append(b);
+      row.append(el("span","anchor","not a research paper"));
+    }
+    card.append(row);host.append(card);
+  });
+}
+
+function buildGate(){
+  const host=$("gate");host.textContent="";
+  GATE.forEach((g,gi)=>{
+    const grp=el("div","grp");grp.dataset.sec=g.sec;
+    grp.append(el("h4",null,g.t));
+    if(g.d)grp.append(el("p",null,g.d));
+    g.items.forEach((it,ii)=>{
+      const k=gi+"-"+ii;
+      const row=el("div","item");
+      const t=el("div","t");t.append(document.createTextNode(it[0]),el("em",null,it[1]));
+      const btns=el("div","btns");
+      [["pass","Pass"],["fail","Fail"],["na","N/A"]].forEach(([v,lab])=>{
+        const b=el("button",v,lab);
+        b.setAttribute("aria-label",it[0]+": "+lab);
+        b.dataset.gk=k;b.dataset.gv=v;
+        b.onclick=()=>{st.sample=false;st.gate[k]=st.gate[k]===v?null:v;render()};
+        btns.append(b);
+      });
+      row.append(t,btns);grp.append(row);
+    });
+    host.append(grp);
+  });
+}
+
+function compute(){
+  let wt=0,earned=0,missing=0;
+  DIMS.forEach(d=>{
+    const v=st.scores[d.id];
+    if(v==="na")return;
+    wt+=d.w;
+    if(v===null||v===undefined){missing++;return}
+    earned+=(v/4)*d.w;
+  });
+  const score=wt?Math.round(earned/wt*1000)/10:0;
+  const flags=[];
+  DIMS.forEach(d=>{
+    const v=st.scores[d.id];
+    if(typeof v!=="number")return;
+    if(v===0)flags.push(d.n+" scored 0 — publication blocked.");
+    else if(v<2)flags.push(d.n+" scored 1 — caps the paper at major rework.");
+    if(d.min3&&v<3&&v>0)flags.push(d.n+" must score at least 3; it is the paper's reason to exist.");
+  });
+  return {score,wt,missing,flags};
+}
+
+function verdict(s,missing,flags){
+  if(missing)return["Incomplete","warn"];
+  if(flags.some(f=>f.includes("blocked")))return["Blocked","bad"];
+  if(s>=90)return["Publish","ok"];
+  if(s>=80)return["Publish after fixes","ok"];
+  if(s>=65)return["Significant rework","warn"];
+  if(s>=50)return["Structurally broken","bad"];
+  return["Wrong asset","bad"];
+}
+
+function gateState(){
+  let total=0,pass=0,fail=0,unset=0;
+  GATE.forEach((g,gi)=>{
+    if(g.sec!=="all"&&!st.sectors[g.sec])return;
+    g.items.forEach((it,ii)=>{
+      const v=st.gate[gi+"-"+ii];
+      if(v==="na")return;
+      total++;
+      if(v==="pass")pass++;else if(v==="fail")fail++;else unset++;
+    });
+  });
+  return{total,pass,fail,unset};
+}
+
+function render(){
+  DIMS.forEach(d=>{
+    const v=st.scores[d.id],card=$("d-"+d.id);
+    card.className="dim"+(v==="na"?" na":v===0?" block":typeof v==="number"&&v<3?" low":typeof v==="number"?" scored":"");
+    $("p-"+d.id).textContent=v==="na"?"excluded":typeof v==="number"?((v/4)*d.w).toFixed(1)+" / "+d.w:"–";
+    card.querySelectorAll("button[data-dim]").forEach(b=>{
+      const bv=b.dataset.v==="na"?"na":Number(b.dataset.v);
+      b.setAttribute("aria-pressed",String(v===bv));
+    });
+  });
+  document.querySelectorAll("button.sector").forEach(b=>b.setAttribute("aria-pressed",String(!!st.sectors[b.dataset.sec])));
+  document.querySelectorAll("#gate .grp").forEach(g=>{const s=g.dataset.sec;g.hidden=s!=="all"&&!st.sectors[s]});
+  document.querySelectorAll("button[data-gk]").forEach(b=>b.setAttribute("aria-pressed",String(st.gate[b.dataset.gk]===b.dataset.gv)));
+
+  const {score,wt,missing,flags}=compute();
+  const [vtext,vcls]=verdict(score,missing,flags);
+  const sc=$("t-score");
+  sc.className="stat "+(missing?"":vcls);
+  sc.firstChild.textContent=missing?"–":score.toFixed(1);
+  sc.lastChild.textContent=wt===100?"Quality score / 100":"Quality score / 100 (rescaled from "+wt+" pts)";
+  const vd=$("t-verdict");vd.className="stat verdict "+vcls;vd.firstChild.textContent=vtext;
+  vd.lastChild.textContent=missing?missing+" dimension"+(missing>1?"s":"")+" unscored":"Verdict";
+
+  const fl=$("t-floor");
+  fl.className="stat verdict "+(flags.length?"bad":missing?"":"ok");
+  fl.firstChild.textContent=flags.length?flags.length+" breach"+(flags.length>1?"es":""):missing?"–":"Clear";
+
+  const g=gateState(),gt=$("t-gate");
+  gt.className="stat verdict "+(g.fail?"bad":g.unset?"warn":g.total?"ok":"");
+  gt.firstChild.textContent=g.fail?"Fail":g.unset?"Incomplete":g.total?"Pass":"–";
+  gt.lastChild.textContent=g.total?g.pass+" of "+g.total+" cleared":"Compliance gate";
+
+  const fb=$("flags");
+  fb.hidden=!flags.length;
+  if(flags.length){
+    fb.textContent="";
+    fb.append(document.createTextNode("Floor rules breached:"));
+    const ul=el("ul");[...new Set(flags)].forEach(f=>ul.append(el("li",null,f)));fb.append(ul);
+  }
+  $("banner").hidden=!st.sample;
+  save();
+}
+
+function summary(){
+  const {score,wt,missing,flags}=compute();
+  const [vtext]=verdict(score,missing,flags);
+  const g=gateState();
+  const L=[];
+  L.push("WHITEPAPER SCORECARD");
+  L.push("Paper: "+(st.fields.paper||"(unnamed)"));
+  if(st.fields.who)L.push("Scored by: "+st.fields.who);
+  if(st.fields.when)L.push("Date: "+st.fields.when);
+  L.push("");
+  L.push("QUALITY: "+(missing?"incomplete":score.toFixed(1)+" / 100")+(wt!==100?" (rescaled from "+wt+" applicable pts)":""));
+  L.push("VERDICT: "+vtext);
+  L.push("");
+  DIMS.forEach(d=>{
+    const v=st.scores[d.id];
+    L.push("  "+d.n.padEnd(32)+" "+(v==="na"?"N/A (excluded)":typeof v==="number"?v+"/4  ="+((v/4)*d.w).toFixed(1)+"/"+d.w:"unscored"));
+  });
+  const weak=DIMS.filter(d=>typeof st.scores[d.id]==="number"&&st.scores[d.id]<3);
+  if(weak.length){L.push("");L.push("BELOW 3 — fix before publication:");weak.forEach(d=>L.push("  - "+d.n))}
+  if(flags.length){L.push("");L.push("FLOOR RULES BREACHED:");[...new Set(flags)].forEach(f=>L.push("  - "+f))}
+  L.push("");
+  L.push("COMPLIANCE GATE: "+(g.fail?"FAIL":g.unset?"INCOMPLETE":g.total?"PASS":"not assessed")+" ("+g.pass+" of "+g.total+" cleared"+(g.fail?", "+g.fail+" failed":"")+(g.unset?", "+g.unset+" unchecked":"")+")");
+  GATE.forEach((grp,gi)=>{
+    if(grp.sec!=="all"&&!st.sectors[grp.sec])return;
+    grp.items.forEach((it,ii)=>{
+      const v=st.gate[gi+"-"+ii];
+      if(v==="fail"||v===null||v===undefined)L.push("  "+(v==="fail"?"FAIL":"unchecked")+": "+it[0]);
+    });
+  });
+  L.push("");
+  L.push("Weights and thresholds are reasoned conventions synthesized from published rubrics, not validated benchmarks.");
+  return L.join("\n");
+}
+
+["paper","who","when"].forEach(k=>{
+  const i=$(k);
+  i.oninput=()=>{st.fields[k]=i.value;st.sample=false;render()};
+});
+document.querySelectorAll("button.sector").forEach(b=>{
+  b.onclick=()=>{st.sample=false;st.sectors[b.dataset.sec]=!st.sectors[b.dataset.sec];render()};
+});
+$("copy").onclick=async()=>{
+  const txt=summary();
+  try{await navigator.clipboard.writeText(txt);$("copied").hidden=false;setTimeout(()=>{$("copied").hidden=true},2000)}
+  catch(e){
+    const ta=el("textarea");ta.value=txt;ta.style.cssText="position:fixed;inset:auto 0 0 0;height:40vh;width:100%";
+    document.body.append(ta);ta.select();
+    $("copied").textContent="Select and copy the text below.";$("copied").hidden=false;
+  }
+};
+$("reset").onclick=()=>{
+  st={scores:{},gate:{},sectors:{fin:false,health:false},fields:{paper:"",who:"",when:""},sample:false};
+  ["paper","who","when"].forEach(k=>$(k).value="");
+  render();
+};
+
+load();
+buildDims();buildGate();
+["paper","who","when"].forEach(k=>{$(k).value=st.fields[k]||""});
+render();
+</script>

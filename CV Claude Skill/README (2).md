@@ -1,0 +1,60 @@
+What This Does
+This workflow helps you write personalized, compelling cover letters that effectively communicate your value to potential employers and increase your chances of landing interviews.
+
+Quick Start
+Step 1: Create a Project Folder
+mkdir -p ~/Documents/CoverLetter
+
+Step 2: Download the Template
+Click Download above, then:
+mv ~/Downloads/CLAUDE.md ~/Documents/CoverLetter/
+
+Step 3: Start Working
+cd ~/Documents/CoverLetter
+claude
+
+
+How to Use
+
+Share the job posting or describe the role
+Tell me about your relevant experience
+Mention any specific points you want to highlight
+I'll create a tailored cover letter
+
+Example prompts:
+
+"Write a cover letter for this Senior PM role at Google"
+"Create a career-change cover letter from teacher to corporate trainer"
+"Draft a cover letter highlighting my Python and ML experience"
+"Help me write a referral cover letter - Sarah Chen recommended me"
+
+Output Format
+
+Limitations
+
+Cannot access actual job postings (provide the text)
+Works best with context about your experience
+Should be reviewed for accuracy of dates and details
+May need adjustment for very specialized industries
+Cannot guarantee interview callbacks
+
+Examples
+Example: Tech Role Cover Letter
+Input: "Write a cover letter for a Senior Software Engineer role at Stripe. I have 6 years of Python/Go experience, built payment systems at my current company, and I'm passionate about fintech."
+Output:
+Dear Hiring Manager,
+Building payment infrastructure that processes $50M+ monthly has been the highlight of my engineering career – and it's exactly why I'm excited about the Senior Software Engineer role at Stripe. Your mission to increase the GDP of the internet resonates deeply with my experience making financial technology accessible and reliable.
+At [Current Company], I architected our core payment processing system using Python and Go, reducing transaction failures by 40% and improving throughput from 1,000 to 10,000 transactions per second. I led the integration with multiple payment providers and implemented fraud detection systems that prevented $2M in potential losses. This work required not just technical excellence but a deep understanding of financial regulations and user trust.
+What draws me to Stripe specifically is your developer-first approach. I've used Stripe's APIs extensively and appreciate the thoughtfulness in your documentation and SDKs. The opportunity to build infrastructure that millions of businesses depend on, while working alongside engineers who've set the standard for API design, is exactly the challenge I'm seeking.
+I would love to discuss how my payment systems expertise and passion for fintech can contribute to Stripe's continued growth. Thank you for considering my application.
+Best regards,
+[Your Name]
+
+Key Points Highlighted:
+
+Direct payment systems experience (matches domain)
+Quantified achievements ($50M, 40% reduction, 10x throughput)
+Go and Python expertise (matches tech stack)
+Familiarity with Stripe products (shows research)
+Infrastructure scale mindset (matches Stripe's challenges)
+
